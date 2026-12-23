@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#7c6af7"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="GhostHelper"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Ghostsharing 👻</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0f0f13;color:#e8e8f0;font-family:'Segoe UI',system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#apiScreen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:16px;padding:30px}
+#apiScreen .logo{font-size:52px}
+#apiScreen h2{font-size:20px;color:#a78bfa;text-align:center}
+#apiScreen p{font-size:13px;color:#8888aa;text-align:center;line-height:1.6}
+#apiKeyInput{width:100%;background:#22222e;border:1px solid #3a3a4a;border-radius:12px;color:#e8e8f0;font-size:14px;padding:12px 14px;font-family:inherit;outline:none}
+#apiSaveBtn{width:100%;background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:12px;color:#fff;padding:13px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:600}
+#apiError{color:#f87171;font-size:12px;min-height:16px;text-align:center}
+.apiNote{font-size:11px;color:#55556a;text-align:center}
+.apiLink{color:#7c6af7}
+#pinScreen{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:16px;padding:30px}
+#pinLogo{width:60px;height:60px;border-radius:50%;background:#0a0a0e;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #5fd9d9}
+#pinLogo img{width:100%;height:100%;object-fit:cover}
+#pinTitle{font-size:20px;color:#a78bfa}
+#pinSubtitle{font-size:13px;color:#8888aa;text-align:center}
+#pinDots{display:flex;gap:12px}
+.pinDot{width:16px;height:16px;border-radius:50%;border:2px solid #7c6af7;background:transparent;transition:.2s}
+.pinDot.filled{background:#7c6af7}
+#pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:220px}
+.pinKey{background:#22222e;border:1px solid #3a3a4a;color:#e8e8f0;border-radius:12px;height:56px;font-size:20px;cursor:pointer;font-family:inherit}
+.pinKey:active{background:#7c6af7}
+#pinError{color:#f87171;font-size:12px;min-height:16px;text-align:center}
+#skipPinBtn{background:transparent;border:1px solid #3a3a4a;border-radius:10px;color:#7777aa;padding:8px 20px;font-size:12px;cursor:pointer;font-family:inherit}
+#header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#18181f;border-bottom:1px solid #2a2a35;flex-shrink:0}
+#headerLeft{display:flex;align-items:center;gap:10px}
+#avatar{width:40px;height:40px;border-radius:50%;background:#0a0a0e;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1.5px solid #5fd9d9}
+#avatar img{width:100%;height:100%;object-fit:cover}
+#helperName{font-weight:700;font-size:15px}
+#helperSub{font-size:11px;color:#8888aa;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.onlineDot{width:7px;height:7px;border-radius:50%;background:#6ee7b7;display:inline-block}
+#moodBadge,#catBadge{display:none}
+#catBadge{background:#1e1e2e;border:1px solid #3a3a50;border-radius:6px;padding:1px 6px;font-size:10px}
+#headerRight{display:flex;gap:6px;align-items:center}
+.iconBtn{background:#22222e;border:1px solid #3a3a4a;color:#aaaacc;border-radius:8px;width:34px;height:34px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#streakBadge{background:#1a1a10;border:1px solid #3a3a20;border-radius:8px;padding:4px 8px;font-size:11px;color:#fbbf24;display:none}
+#banner{background:#141420;border-bottom:1px solid #252535;padding:6px 16px;font-size:11px;color:#66668a;text-align:center;flex-shrink:0}
+#modeBar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#141420;border-bottom:1px solid #252535;flex-wrap:wrap;flex-shrink:0}
+#modeBar span{font-size:11px;color:#6666aa}
+.modeBtn{border:none;border-radius:8px;padding:5px 12px;color:#ddddee;font-size:12px;cursor:pointer;font-family:inherit}
+#modeActive{background:#141420;border-bottom:1px solid #252535;padding:6px 14px;font-size:11px;color:#9999cc;display:none;align-items:center;gap:8px;flex-shrink:0}
+#changeModeBtn{background:transparent;border:1px solid #3a3a5a;border-radius:6px;color:#7777aa;font-size:10px;cursor:pointer;padding:2px 8px;font-family:inherit}
+#messages{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.msgRow{display:flex;align-items:flex-end;gap:8px;animation:fadeIn .25s ease}
+.msgRow.user{justify-content:flex-end}
+.msgAvatar{width:28px;height:28px;border-radius:50%;background:#0a0a0e;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;border:1px solid #5fd9d9}
+.msgAvatar img{width:100%;height:100%;object-fit:cover}
+.bubble{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;word-break:break-word;white-space:pre-wrap;cursor:pointer}
+.bubble.ai{background:#1e1e2c;color:#ddddf0;border-bottom-left-radius:4px;border:1px solid #2e2e42}
+.bubble.user{background:linear-gradient(135deg,#6d59f0,#a78bfa);color:#fff;border-bottom-right-radius:4px}
+.timeLabel{font-size:10px;color:#44445a;margin-top:2px;padding-inline:4px}
+.typing{display:flex;gap:5px;padding:14px 18px!important}
+.dot{width:7px;height:7px;border-radius:50%;background:#7c6af7;animation:bounce .9s infinite}
+#copyToast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#7c6af7;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;display:none;z-index:999}
+#milestoneOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(8,5,15,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:2100;gap:16px;padding:30px;text-align:center}
+#milestoneBadge{font-size:64px;animation:milestonePop .6s ease}
+@keyframes milestonePop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+#milestoneTitle{font-size:20px;color:#fbbf24;font-weight:700}
+#milestoneText{font-size:13px;color:#9999bb;max-width:280px;line-height:1.5}
+#milestoneCloseBtn{background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:12px;color:#fff;padding:12px 30px;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px}
+.speakBtn{background:none;border:none;color:#5fd9d9;font-size:13px;cursor:pointer;padding:2px 6px;flex-shrink:0;margin-top:2px}
+body.lightTheme{background:#f4f4f8;color:#1a1a24}
+body.lightTheme #header{background:#fff;border-bottom:1px solid #e0e0ec}
+body.lightTheme #helperName{color:#1a1a24}
+body.lightTheme #banner{background:#eef0fb;color:#5a5a7a}
+body.lightTheme #quoteBanner{background:#eef0fb;color:#6d59c9}
+body.lightTheme #messages{background:#f4f4f8}
+body.lightTheme .bubble.ai{background:#fff;color:#1a1a24;border:1px solid #e0e0ec}
+body.lightTheme .timeLabel{color:#9999aa}
+body.lightTheme #inputArea{background:#fff;border-top:1px solid #e0e0ec}
+body.lightTheme #msgInput{background:#f0f0f6;border:1px solid #d8d8e8;color:#1a1a24}
+body.lightTheme .iconBtn{background:#f0f0f6;border:1px solid #d8d8e8;color:#5a5a7a}
+body.lightTheme .menuItem{background:#fff;border:1px solid #e0e0ec}
+body.lightTheme .menuLabel{color:#3a3a4a}
+body.lightTheme .diaryCard,body.lightTheme .gratEntry,body.lightTheme .habitItem,body.lightTheme .soundItem,body.lightTheme .summaryCard,body.lightTheme .musicCard{background:#fff;border:1px solid #e0e0ec}
+body.lightTheme .diaryPreview,body.lightTheme .habitName,body.lightTheme .diaryMsg{color:#2a2a3a}
+#ctxMenu{position:fixed;background:#22222e;border:1px solid #3a3a4a;border-radius:10px;padding:6px;z-index:1000;display:none;flex-direction:column;gap:2px;min-width:140px}
+.ctxItem{padding:8px 14px;font-size:13px;color:#e8e8f0;cursor:pointer;border-radius:8px;display:flex;align-items:center;gap:8px}
+.ctxItem:active{background:#3a3a4a}
+#timelineScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#timelineScreen h3{font-size:14px;color:#7777aa;margin-bottom:12px}
+.timelineBar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tDate{font-size:10px;color:#55556a;width:65px;flex-shrink:0}
+.tBar{height:28px;border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px;min-width:60px}
+.tMood{font-size:11px;color:#fff;margin-left:4px}
+#diaryScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#diaryScreen h3{font-size:14px;color:#7777aa;margin-bottom:12px}
+.diaryCard{background:#18181f;border:1px solid #2a2a3a;border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer}
+.diaryTop{display:flex;align-items:flex-start;gap:10px}
+.diaryMeta{flex:1}
+.diaryDate{font-size:11px;color:#8888aa}
+.diaryPreview{font-size:13px;color:#ccccdd;margin-top:3px}
+.catChip{font-size:10px;background:#22223a;border:1px solid #3a3a55;border-radius:6px;padding:2px 7px;color:#9999cc;white-space:nowrap}
+.diaryExpand{margin-top:12px;padding-top:12px;border-top:1px solid #2a2a3a;display:none}
+.diaryMsg{margin-bottom:8px;font-size:13px;color:#ccccdd;line-height:1.4}
+.diaryMsgRole{font-size:11px;font-weight:600}
+#letterScreen{display:none;flex:1;flex-direction:column;padding:16px;gap:10px;overflow-y:auto}
+#letterScreen h3{font-size:14px;color:#7777aa}
+#letterScreen p{font-size:12px;color:#55556a;line-height:1.5}
+#letterTo{background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#e8e8f0;font-size:14px;padding:10px 14px;font-family:inherit;outline:none;width:100%}
+#letterBody{background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#e8e8f0;font-size:14px;padding:10px 14px;font-family:inherit;outline:none;width:100%;min-height:180px;resize:none;line-height:1.55}
+#letterBtns{display:flex;gap:8px}
+#generateLetterBtn{background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:10px;color:#fff;padding:10px 14px;font-size:13px;cursor:pointer;font-family:inherit;flex:1}
+#clearLetterBtn{background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#aaaacc;padding:10px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+#burnBtn{background:linear-gradient(135deg,#7a3a1a,#c9612a);border:none;border-radius:10px;color:#fff;padding:11px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
+.burnHint{font-size:11px;color:#55556a;text-align:center;line-height:1.4}
+#burnOverlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(5,3,2,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:2000;gap:20px}
+#burnPaper{width:120px;height:150px;background:#e8e0d0;border-radius:4px;position:relative;overflow:hidden;animation:burnAway 2.5s ease-in forwards}
+#burnPaper::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#ff6b1a,#ff3300 30%,transparent 60%);opacity:0;animation:burnGlow 2.5s ease-in forwards}
+@keyframes burnAway{0%{clip-path:inset(0 0 0 0);opacity:1}60%{clip-path:inset(0 0 60% 0);opacity:0.8}100%{clip-path:inset(0 0 100% 0);opacity:0}}
+@keyframes burnGlow{0%{opacity:0}40%{opacity:0.9}100%{opacity:0}}
+#burnMsg{font-size:14px;color:#ffb380;opacity:0;animation:fadeIn .5s ease 1.5s forwards}
+#inputArea{display:flex;align-items:flex-end;gap:8px;padding:10px 14px;background:#18181f;border-top:1px solid #2a2a35;flex-shrink:0}
+#voiceBtn{background:#22222e;border:none;border-radius:12px;width:42px;height:42px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+#voiceBtn.listening{background:#7c3aed;animation:pulse 1s infinite}
+#msgInput{flex:1;background:#22222e;border:1px solid #3a3a4a;border-radius:12px;color:#e8e8f0;font-size:14px;padding:9px 13px;font-family:inherit;resize:none;outline:none;line-height:1.5;max-height:100px}
+#sendBtn{background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:12px;width:42px;height:42px;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#hint{text-align:center;font-size:10px;color:#33334a;padding-bottom:8px;background:#18181f;flex-shrink:0}
+#mainApp{display:none;flex-direction:column;flex:1;overflow:hidden}
+#chatScreen{display:flex;flex-direction:column;flex:1;overflow:hidden}
+#quoteBanner{background:#161628;border-bottom:1px solid #252540;padding:10px 16px;font-size:12px;color:#a78bfa;text-align:center;font-style:italic;flex-shrink:0;display:none}
+#breatheScreen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:20px}
+#breatheCircle{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,#7c6af7,#3d2f7a);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:600;transition:transform 4s ease-in-out}
+#breatheCircle.in{transform:scale(1.3)}
+#breatheCircle.out{transform:scale(0.85)}
+#breatheText{font-size:14px;color:#8888aa;text-align:center}
+#breatheStopBtn{background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#aaaacc;padding:10px 24px;font-size:13px;cursor:pointer;font-family:inherit}
+#gratitudeScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#gratitudeScreen h3{font-size:14px;color:#7777aa;margin-bottom:8px}
+#gratitudeScreen p{font-size:12px;color:#55556a;margin-bottom:14px;line-height:1.5}
+.gratInput{background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#e8e8f0;font-size:14px;padding:10px 14px;font-family:inherit;outline:none;width:100%;margin-bottom:10px}
+#gratSaveBtn{background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:10px;color:#fff;padding:10px 18px;font-size:13px;cursor:pointer;font-family:inherit;width:100%}
+.gratEntry{background:#18181f;border:1px solid #2a2a3a;border-radius:12px;padding:12px;margin-bottom:10px}
+.gratEntryDate{font-size:11px;color:#8888aa;margin-bottom:6px}
+.gratEntryItem{font-size:13px;color:#ccccdd;margin-bottom:3px}
+#summaryScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#summaryScreen h3{font-size:14px;color:#7777aa;margin-bottom:12px}
+#menuScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#menuScreen h3{font-size:14px;color:#7777aa;margin-bottom:14px}
+.menuGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.menuItem{background:#18181f;border:1px solid #2a2a3a;border-radius:14px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center}
+.menuItem:active{background:#22222e;border-color:#5fd9d9}
+.menuIcon{font-size:30px}
+.menuLabel{font-size:12px;color:#ccccdd;font-weight:600}
+#affirmScreen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:20px}
+#affirmCard{background:linear-gradient(135deg,#1e1e3a,#2a1e3a);border:1px solid #3a3a60;border-radius:20px;padding:40px 28px;text-align:center;max-width:300px;box-shadow:0 8px 30px rgba(124,106,247,0.15)}
+#affirmText{font-size:17px;color:#e8e8f0;line-height:1.6;font-style:italic}
+#affirmNextBtn{background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:12px;color:#fff;padding:12px 30px;font-size:14px;cursor:pointer;font-family:inherit}
+.affirmSwipeHint{font-size:11px;color:#55556a}
+#soundsScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#soundsScreen h3{font-size:14px;color:#7777aa;margin-bottom:6px}
+#soundsScreen p{font-size:12px;color:#55556a;margin-bottom:16px}
+.soundItem{background:#18181f;border:1px solid #2a2a3a;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer}
+.soundItem.playing{border-color:#5fd9d9;background:#162424}
+.soundIcon{font-size:26px}
+.soundInfo{flex:1}
+.soundName{font-size:14px;color:#e8e8f0;font-weight:600}
+.soundDesc{font-size:11px;color:#7777aa}
+.soundPlayBtn{font-size:20px;color:#5fd9d9}
+#musicScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#musicScreen h3{font-size:14px;color:#7777aa;margin-bottom:6px}
+#musicScreen p{font-size:12px;color:#55556a;margin-bottom:16px}
+.musicCard{background:#18181f;border:1px solid #2a2a3a;border-radius:14px;padding:14px;margin-bottom:10px}
+.musicMood{font-size:12px;color:#a78bfa;font-weight:600;margin-bottom:8px}
+.musicLink{display:block;font-size:13px;color:#ccccdd;padding:6px 0;text-decoration:none}
+#habitScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#habitScreen h3{font-size:14px;color:#7777aa;margin-bottom:6px}
+#habitScreen p{font-size:12px;color:#55556a;margin-bottom:14px}
+.habitAddRow{display:flex;gap:8px;margin-bottom:16px}
+#habitInput{flex:1;background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#e8e8f0;font-size:13px;padding:9px 12px;font-family:inherit;outline:none}
+#habitAddBtn{background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:10px;color:#fff;padding:9px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+.habitItem{background:#18181f;border:1px solid #2a2a3a;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.habitCheck{width:24px;height:24px;border-radius:50%;border:2px solid #5fd9d9;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px}
+.habitCheck.done{background:#5fd9d9;color:#0a0a0e}
+.habitName{flex:1;font-size:13px;color:#e8e8f0}
+.habitName.done{color:#55556a;text-decoration:line-through}
+.habitStreak{font-size:11px;color:#fbbf24}
+.habitDelBtn{color:#55556a;font-size:16px;cursor:pointer;padding:4px}
+#comfortScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#comfortScreen h3{font-size:14px;color:#7777aa;margin-bottom:6px}
+#comfortScreen p{font-size:12px;color:#55556a;margin-bottom:16px;line-height:1.5}
+.comfortCard{background:#18181f;border:1px solid #2a2a3a;border-radius:14px;padding:14px;margin-bottom:10px;position:relative}
+.comfortText{font-size:14px;color:#ddddf0;line-height:1.5;font-style:italic}
+.comfortDate{font-size:10px;color:#55556a;margin-top:8px}
+.comfortDelBtn{position:absolute;top:10px;right:10px;color:#55556a;font-size:15px;cursor:pointer}
+#backupScreen{display:none;flex:1;overflow-y:auto;padding:16px}
+#backupScreen h3{font-size:14px;color:#7777aa;margin-bottom:6px}
+#backupScreen p{font-size:12px;color:#55556a;margin-bottom:14px;line-height:1.5}
+#backupBtn{width:100%;background:linear-gradient(135deg,#7c6af7,#a78bfa);border:none;border-radius:12px;color:#fff;padding:13px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600}
+.backupHint{font-size:11px;color:#55556a;margin-top:8px}
+.backupDivider{height:1px;background:#2a2a3a;margin:24px 0}
+#restoreFileInput{width:100%;background:#22222e;border:1px solid #3a3a4a;border-radius:10px;color:#aaaacc;font-size:12px;padding:10px;font-family:inherit}
+#restoreStatus{font-size:12px;color:#6ee7b7;margin-top:10px}
+.saveHeartBtn{background:none;border:none;color:#55556a;font-size:13px;cursor:pointer;padding:2px 4px;flex-shrink:0;margin-top:2px}
+.saveHeartBtn.saved{color:#e85d8a}
+.bubbleRow{display:flex;align-items:flex-end;gap:4px}
+.summaryCard{background:#18181f;border:1px solid #2a2a3a;border-radius:14px;padding:16px;margin-bottom:12px}
+.summaryStat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #232330}
+.summaryStat:last-child{border-bottom:none}
+.summaryLabel{font-size:13px;color:#9999bb}
+.summaryValue{font-size:14px;color:#e8e8f0;font-weight:600}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+
+<div id="copyToast">✅ Copied!</div>
+<div id="milestoneOverlay">
+  <div id="milestoneBadge">🔥</div>
+  <div id="milestoneTitle"></div>
+  <div id="milestoneText"></div>
+  <button id="milestoneCloseBtn" onclick="closeMilestone()">Keep going →</button>
+</div>
+<div id="ctxMenu">
+  <div class="ctxItem" onclick="ctxCopy()">📋 Copy</div>
+  <div class="ctxItem" onclick="ctxShare()">🔗 Share</div>
+  <div class="ctxItem" onclick="hideCtx()">✕ Cancel</div>
+</div>
+
+<div id="apiScreen">
+  <div class="logo">👻</div>
+  <h2>Ghostsharing</h2>
+  <p>App is ready to use! Optionally add a Gemini key for backup AI.</p>
+  <input id="apiKeyInput" type="password" placeholder="AIza... (Gemini key, optional)"/>
+  <div id="apiError"></div>
+  <button id="apiSaveBtn" onclick="saveApiKey()">Save & Continue →</button>
+  <button style="background:transparent;border:1px solid #3a3a4a;border-radius:12px;color:#aaaacc;padding:12px;font-size:14px;cursor:pointer;font-family:inherit;width:100%" onclick="skipApiKey()">Skip → Use Default AI</button>
+  <p class="apiNote">Optional: <a class="apiLink" href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> for Gemini key</p>
+</div>
+
+<div id="pinScreen">
+  <div id="pinLogo"><img src="icon-192.png" alt="logo"/></div>
+  <div id="pinTitle">GhostHelper 👻</div>
+  <div id="pinSubtitle">Enter your PIN to continue</div>
+  <div id="pinDots">
+    <div class="pinDot" id="pd0"></div><div class="pinDot" id="pd1"></div>
+    <div class="pinDot" id="pd2"></div><div class="pinDot" id="pd3"></div>
+  </div>
+  <div id="pinError"></div>
+  <div id="pinPad">
+    <button class="pinKey" onclick="pinPress('1')">1</button>
+    <button class="pinKey" onclick="pinPress('2')">2</button>
+    <button class="pinKey" onclick="pinPress('3')">3</button>
+    <button class="pinKey" onclick="pinPress('4')">4</button>
+    <button class="pinKey" onclick="pinPress('5')">5</button>
+    <button class="pinKey" onclick="pinPress('6')">6</button>
+    <button class="pinKey" onclick="pinPress('7')">7</button>
+    <button class="pinKey" onclick="pinPress('8')">8</button>
+    <button class="pinKey" onclick="pinPress('9')">9</button>
+    <button class="pinKey" onclick="pinPress('back')">⌫</button>
+    <button class="pinKey" onclick="pinPress('0')">0</button>
+    <button class="pinKey" onclick="pinPress('ok')">OK</button>
+  </div>
+  <button id="skipPinBtn" onclick="skipPin()">Skip PIN</button>
+</div>
+
+<div id="mainApp">
+  <div id="header">
+    <div id="headerLeft">
+      <div id="avatar"><img src="icon-192.png" alt="logo"/></div>
+      <div>
+        <div id="helperName">Bestu</div>
+        <div id="helperSub">
+          <span class="onlineDot"></span>
+          <span id="onlineText">Always here for you</span>
+          <span id="moodBadge"></span>
+          <span id="catBadge"></span>
+        </div>
+      </div>
+    </div>
+    <div id="headerRight">
+      <div id="streakBadge">🔥 <span id="streakCount">0</span> days</div>
+      <button class="iconBtn" title="New Chat" onclick="newChat()">✦</button>
+      <button class="iconBtn" title="All Features" onclick="showScreen('menu')">☰</button>
+    </div>
+  </div>
+  <div id="banner">🔒 Only between you and Bestu — 100% private</div>
+  <div id="quoteBanner"></div>
+  <div id="modeBar">
+    <span>Choose mode:</span>
+    <button class="modeBtn" style="background:#3b2f6e" onclick="setMode('vent')">🗣️ Just listen</button>
+    <button class="modeBtn" style="background:#1f3a2e" onclick="setMode('advice')">💡 Give advice</button>
+  </div>
+  <div id="modeActive">
+    <span id="modeText"></span>
+    <button id="changeModeBtn" onclick="setMode(null)">change</button>
+  </div>
+  <div id="chatScreen">
+    <div id="messages"></div>
+    <div id="inputArea">
+      <button id="voiceBtn" onclick="toggleVoice()" title="Tap to speak">🎙️</button>
+      <textarea id="msgInput" rows="1" placeholder="Share anything here..."></textarea>
+      <button id="sendBtn" onclick="sendMsg()">➤</button>
+    </div>
+    <div id="hint">Enter to send • Tap 🎙️ to speak • Long press message to copy</div>
+  </div>
+  <div id="timelineScreen"><h3>📈 Your Mood Timeline</h3><div id="timelineContent"></div></div>
+  <div id="diaryScreen"><h3>📓 Anonymous Diary</h3><div id="diaryContent"></div></div>
+  <div id="breatheScreen">
+    <div id="breatheCircle">Breathe</div>
+    <div id="breatheText" id="breatheInstr">Tap start when ready</div>
+    <button id="breatheStopBtn" onclick="toggleBreathing()">▶️ Start</button>
+  </div>
+  <div id="gratitudeScreen">
+    <h3>🙏 Gratitude Journal</h3>
+    <p>Write 3 things you're grateful for today — even small ones count.</p>
+    <input class="gratInput" id="grat1" placeholder="1. I'm grateful for..."/>
+    <input class="gratInput" id="grat2" placeholder="2. I'm grateful for..."/>
+    <input class="gratInput" id="grat3" placeholder="3. I'm grateful for..."/>
+    <button id="gratSaveBtn" onclick="saveGratitude()">💾 Save Today's Entry</button>
+    <div id="gratHistory" style="margin-top:20px"></div>
+  </div>
+  <div id="summaryScreen"><h3>📊 Your Weekly Summary</h3><div id="summaryContent"></div></div>
+
+  <div id="menuScreen">
+    <h3>☰ All Features</h3>
+    <div class="menuGrid">
+      <div class="menuItem" onclick="showScreen('breathe')"><span class="menuIcon">🌬️</span><span class="menuLabel">Breathing</span></div>
+      <div class="menuItem" onclick="showScreen('gratitude')"><span class="menuIcon">🙏</span><span class="menuLabel">Gratitude</span></div>
+      <div class="menuItem" onclick="showScreen('summary')"><span class="menuIcon">📊</span><span class="menuLabel">Weekly Summary</span></div>
+      <div class="menuItem" onclick="showScreen('timeline')"><span class="menuIcon">📈</span><span class="menuLabel">Mood Timeline</span></div>
+      <div class="menuItem" onclick="showScreen('diary')"><span class="menuIcon">📓</span><span class="menuLabel">Diary</span></div>
+      <div class="menuItem" onclick="showScreen('letter')"><span class="menuIcon">💌</span><span class="menuLabel">Unsent Letter</span></div>
+      <div class="menuItem" onclick="showScreen('affirm')"><span class="menuIcon">✨</span><span class="menuLabel">Daily Affirmation</span></div>
+      <div class="menuItem" onclick="showScreen('sounds')"><span class="menuIcon">🎧</span><span class="menuLabel">Calming Sounds</span></div>
+      <div class="menuItem" onclick="showScreen('music')"><span class="menuIcon">🎵</span><span class="menuLabel">Mood Music</span></div>
+      <div class="menuItem" onclick="showScreen('habits')"><span class="menuIcon">✅</span><span class="menuLabel">Habit Tracker</span></div>
+      <div class="menuItem" onclick="toggleTheme()"><span class="menuIcon" id="themeMenuIcon">🌙</span><span class="menuLabel" id="themeMenuLabel">Light Mode</span></div>
+      <div class="menuItem" onclick="exportDiaryPDF()"><span class="menuIcon">📄</span><span class="menuLabel">Export Diary</span></div>
+      <div class="menuItem" onclick="toggleVoiceReplies()"><span class="menuIcon" id="voiceMenuIcon">🔇</span><span class="menuLabel" id="voiceMenuLabel">Voice Replies: Off</span></div>
+      <div class="menuItem" onclick="showScreen('comfort')"><span class="menuIcon">💬</span><span class="menuLabel">Saved Comforts</span></div>
+      <div class="menuItem" onclick="forgetMemory()"><span class="menuIcon">🧹</span><span class="menuLabel">Forget Chats</span></div>
+      <div class="menuItem" onclick="startCall()"><span class="menuIcon">📞</span><span class="menuLabel">Call Bestu (Beta)</span></div>
+      <div class="menuItem" onclick="openBox('mailBox')"><span class="menuIcon">📧</span><span class="menuLabel">Email Us</span></div>
+      <div class="menuItem" onclick="openBox('payBox')"><span class="menuIcon">☕</span><span class="menuLabel">Support ₹51</span></div>
+      <div class="menuItem" onclick="showContact()"><span class="menuIcon">📩</span><span class="menuLabel">Contact Us</span></div>
+      <div class="menuItem" onclick="showScreen('backup')"><span class="menuIcon">💾</span><span class="menuLabel">Backup & Restore</span></div>
+    </div>
+  </div>
+
+  <div id="affirmScreen">
+    <div id="affirmCard"><div id="affirmText">Loading...</div></div>
+    <button id="affirmNextBtn" onclick="nextAffirmation()">Next ✨</button>
+    <div class="affirmSwipeHint">Tap "Next" whenever you need a little lift</div>
+  </div>
+
+  <div id="soundsScreen">
+    <h3>🎧 Calming Sounds</h3>
+    <p>Tap a sound to play. Tap again to stop. Loops automatically.</p>
+    <div id="soundsList"></div>
+  </div>
+
+  <div id="musicScreen">
+    <h3>🎵 Mood-Based Music</h3>
+    <p>Based on how you've been feeling, here's what might help:</p>
+    <div id="musicContent"></div>
+  </div>
+
+  <div id="habitScreen">
+    <h3>✅ Habit Tracker</h3>
+    <p>Small daily goals — check them off as you go.</p>
+    <div class="habitAddRow">
+      <input id="habitInput" placeholder="e.g. Drink water, 10 min walk..."/>
+      <button id="habitAddBtn" onclick="addHabit()">Add</button>
+    </div>
+    <div id="habitsList"></div>
+  </div>
+  <div id="comfortScreen">
+    <h3>💬 Saved Comforts</h3>
+    <p>Things Bestu has said that meant something to you. Tap the 💜 on any message to save it here.</p>
+    <div id="comfortList"></div>
+  </div>
+  <div id="backupScreen">
+    <h3>💾 Backup & Restore</h3>
+    <p>Your diary, gratitude entries, habits, and saved comforts live only on this device. Back them up so you never lose them — like if you get a new phone.</p>
+    <button id="backupBtn" onclick="backupData()">⬇️ Download My Backup</button>
+    <p class="backupHint">This saves a file to your phone. Keep it somewhere safe — it contains your private entries.</p>
+    <div class="backupDivider"></div>
+    <h3 style="margin-top:6px">Restore from Backup</h3>
+    <p>Got a backup file from before? Bring it back here.</p>
+    <input type="file" id="restoreFileInput" accept=".json" onchange="restoreData(event)"/>
+    <p id="restoreStatus"></p>
+  </div>
+  <div id="letterScreen">
+    <h3>💌 Unsent Letter</h3>
+    <p>Want to say something you never can? Write it here — just to feel better. This will never be sent. 🔒</p>
+    <input id="letterTo" placeholder="Who is this for? (e.g. Mom, Ex, Boss...)"/>
+    <textarea id="letterBody" placeholder="Pour your heart out here..."></textarea>
+    <div id="letterBtns">
+      <button id="clearLetterBtn" onclick="clearLetter()">🗑️ Clear</button>
+      <button id="generateLetterBtn" onclick="generateLetter()">✨ Let Bestu help write it</button>
+    </div>
+    <button id="burnBtn" onclick="burnLetter()">🔥 Burn it & let go</button>
+    <p class="burnHint">Burning it is symbolic — once burned, it's gone for good. Some people find it helps with closure.</p>
+  </div>
+  <div id="burnOverlay">
+    <div id="burnPaper"></div>
+    <div id="burnMsg">Letting go... 🔥</div>
+  </div>
+</div>
+
+<div id="callBox" class="box"><div id="face">👻</div><h3>Bestu · AI companion</h3><p id="callState"></p><button onclick="endCall()">End call</button></div>
+<div id="mailBox" class="box"><h3>Email Us</h3><textarea id="mailText" rows="5" placeholder="Apni demand ya problem likho..."></textarea><button onclick="sendMail()">Open email app</button><button onclick="closeBox('mailBox')">Close</button></div>
+<div id="payBox" class="box"><h3>Support Ghostsharing ☕</h3><p>₹51 marzi se support hai. Isse koi premium unlock nahi hota.</p><button onclick="location.href='upi://pay?pa=shivams9503@okhdfcbank&pn=Ghostsharing&am=51&cu=INR'">Pay with UPI</button><p>UPI ID: shivams9503@okhdfcbank</p><button onclick="closeBox('payBox')">Close</button></div>
+<style>.box{display:none;position:fixed;inset:0;z-index:1500;background:#0f0f13;color:#e8e8f0;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center}.box textarea{width:100%;padding:10px}.box button{padding:12px 24px;border:0;border-radius:12px;background:#7c6af7;color:#fff}#face{font-size:96px;transition:transform .3s}#face.talk{transform:scale(1.25)}</style>
+<script>
+const HELPER="Bestu";
+const BACKEND_URL="https://ghostsharing-backend.onrender.com";
+const GROQ_URL=BACKEND_URL+"/chat";
+const GEMINI_URL_BASE="https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent";
+const MODEL="llama-3.3-70b-versatile";
+
+const MOODS={sad:{e:"😢",l:"Sad",c:"#60a5fa"},anxious:{e:"😰",l:"Anxious",c:"#f59e0b"},angry:{e:"😤",l:"Angry",c:"#f87171"},confused:{e:"😕",l:"Confused",c:"#a78bfa"},okay:{e:"🙂",l:"Okay",c:"#6ee7b7"},happy:{e:"😄",l:"Happy",c:"#fbbf24"}};
+const CATS={relationship:{e:"💞",l:"Relationship"},career:{e:"💼",l:"Career"},family:{e:"🏠",l:"Family"},mental:{e:"🧠",l:"Mental Health"},finance:{e:"💸",l:"Finance"},general:{e:"💬",l:"General"}};
+
+let history=[];try{history=JSON.parse(localStorage.getItem("gh_memory")||"[]").slice(-30);}catch{history=[];}
+let mode=null,detectedMood=null,detectedCat=null;
+const MILESTONES=[3,7,14,30,60,100,365];
+const MILESTONE_LABELS={3:"First Spark 🔥",7:"One Week Strong 💪",14:"Two Weeks In 🌱",30:"One Month Together 🌟",60:"Two Months 🏆",100:"Century Club 👑",365:"A Whole Year 🎉"};
+let diary=[];try{diary=JSON.parse(localStorage.getItem("gh_diary")||"[]");}catch{diary=[];}
+let gratitude=[];try{gratitude=JSON.parse(localStorage.getItem("gh_gratitude")||"[]");}catch{gratitude=[];}
+let streak=parseInt(localStorage.getItem("gh_streak")||"0");
+let lastDay=localStorage.getItem("gh_lastday")||"";
+let pinSet=localStorage.getItem("gh_pin")||"";
+let pinEntry="",pinMode=pinSet?"enter":"set";
+let apiKey=localStorage.getItem("gh_apikey")||"";
+let recognition=null,ctxText="";
+let breathing=false,breatheInterval=null;
+
+const QUOTES=[
+  "You don't have to be perfect, just present.",
+  "It's okay to not be okay sometimes.",
+  "Small steps still move you forward.",
+  "Your feelings are valid, no matter what.",
+  "Healing isn't linear — be patient with yourself.",
+  "You've survived 100% of your worst days so far.",
+  "Rest is productive too.",
+  "You are allowed to outgrow people and places.",
+  "Progress, not perfection.",
+  "Today is a new chance to be gentle with yourself."
+];
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+
+function showCtx(e,text){ctxText=text;const m=document.getElementById("ctxMenu");m.style.display="flex";m.style.top=Math.min((e.clientY||window.innerHeight/2),window.innerHeight-120)+"px";m.style.left=Math.min((e.clientX||window.innerWidth/2),window.innerWidth-160)+"px";}
+function hideCtx(){document.getElementById("ctxMenu").style.display="none";}
+function ctxCopy(){navigator.clipboard.writeText(ctxText).then(()=>{const t=document.getElementById("copyToast");t.style.display="block";setTimeout(()=>t.style.display="none",1800);}).catch(()=>{});hideCtx();}
+function ctxShare(){if(navigator.share)navigator.share({text:ctxText});hideCtx();}
+document.addEventListener("click",e=>{if(!e.target.closest("#ctxMenu"))hideCtx();});
+
+function saveApiKey(){
+  const k=document.getElementById("apiKeyInput").value.trim();
+  if(k&&!k.startsWith("AIza")){document.getElementById("apiError").textContent="❌ Enter a valid Gemini key (AIza...) or skip";return;}
+  if(k){localStorage.setItem("gh_apikey",k);apiKey=k;}
+  document.getElementById("apiScreen").style.display="none";
+  showPinOrApp();
+}
+
+function skipApiKey(){
+  apiKey="groq-backend";
+  localStorage.setItem("gh_apikey","groq-backend");
+  document.getElementById("apiScreen").style.display="none";
+  showPinOrApp();
+}
+
+function getProvider(){
+  return apiKey.startsWith("AIza")?"gemini":"groq";
+}
+
+async function callAI(messages,maxTokens){
+  const provider=getProvider();
+  if(provider==="gemini"){
+    const sysMsg=messages.find(m=>m.role==="system");
+    const otherMsgs=messages.filter(m=>m.role!=="system");
+    const contents=otherMsgs.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}));
+    if(sysMsg&&contents.length>0){
+      contents[0].parts[0].text=sysMsg.content+"\n\n---\n\n"+contents[0].parts[0].text;
+    }
+    const res=await fetch(GEMINI_URL_BASE+"?key="+apiKey,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({contents:contents,generationConfig:{maxOutputTokens:maxTokens,temperature:0.85}})
+    });
+    if(!res.ok)throw new Error("Gemini API error");
+    const data=await res.json();
+    const text=data?.candidates?.[0]?.content?.parts?.[0]?.text||"";
+    return text;
+  } else {
+    // Groq → goes through our secure backend (key hidden on server)
+    const res=await fetch(GROQ_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:MODEL,max_tokens:maxTokens,temperature:0.85,messages:messages})
+    });
+    if(!res.ok)throw new Error("Groq API error");
+    const data=await res.json();
+    return data?.choices?.[0]?.message?.content||"";
+  }
+}
+
+function showPinOrApp(){
+  if(!pinSet){document.getElementById("pinTitle").textContent="Set Your PIN 🔐";document.getElementById("pinSubtitle").textContent="Choose a 4-digit PIN to protect your chats";pinMode="set";}
+  document.getElementById("pinScreen").style.display="flex";
+}
+function pinPress(k){
+  if(k==="back"){pinEntry=pinEntry.slice(0,-1);updateDots();return;}
+  if(k==="ok"){confirmPin();return;}
+  if(pinEntry.length>=4)return;
+  pinEntry+=k;updateDots();
+  if(pinEntry.length===4)setTimeout(confirmPin,150);
+}
+function updateDots(){for(let i=0;i<4;i++)document.getElementById("pd"+i).className="pinDot"+(i<pinEntry.length?" filled":"");}
+function confirmPin(){
+  if(pinMode==="set"){
+    if(pinEntry.length<4){document.getElementById("pinError").textContent="Enter 4 digits";return;}
+    localStorage.setItem("gh_pin",pinEntry);pinSet=pinEntry;pinEntry="";pinMode="enter";
+    document.getElementById("pinError").textContent="✅ PIN set! Enter it again to confirm";
+    document.getElementById("pinSubtitle").textContent="Confirm your PIN";updateDots();
+  }else{
+    if(pinEntry===pinSet)unlockApp();
+    else{document.getElementById("pinError").textContent="❌ Wrong PIN, try again";pinEntry="";updateDots();}
+  }
+}
+function skipPin(){localStorage.setItem("gh_pin","0000");pinSet="0000";unlockApp();}
+function unlockApp(){document.getElementById("pinScreen").style.display="none";document.getElementById("mainApp").style.display="flex";initApp();}
+
+function initApp(){
+  const today=new Date().toDateString();
+  let hitMilestone=null;
+  if(lastDay===new Date(Date.now()-86400000).toDateString()){
+    streak++;localStorage.setItem("gh_streak",streak);
+    if(MILESTONES.includes(streak))hitMilestone=streak;
+  }
+  else if(lastDay!==today){streak=1;localStorage.setItem("gh_streak",streak);}
+  localStorage.setItem("gh_lastday",today);lastDay=today;
+  if(streak>1){document.getElementById("streakBadge").style.display="flex";document.getElementById("streakCount").textContent=streak;}
+  const lastCheckin=localStorage.getItem("gh_checkin")||"";
+  const msg=lastCheckin!==today
+    ?"Hey! I'm Bestu 👋\n\nYou can share anything with me — personal stuff, stress, relationships, career, anything. It's all safe and private here. 🤝\n\nHow's your day going?"
+    :"Hey, you're back! 😊 What's on your mind today?";
+  localStorage.setItem("gh_checkin",today);
+  addMsg("ai",msg);setupInput();
+  if(hitMilestone)setTimeout(()=>showMilestone(hitMilestone),900);
+  const qb=document.getElementById("quoteBanner");
+  qb.textContent="✨ "+QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  qb.style.display="block";
+}
+
+function buildSystemMsg(){
+  const h=new Date().getHours();
+  const tv=h<6?"late night — be extra gentle and calm":h<12?"morning — be fresh and warm":h<17?"afternoon — be focused and practical":h<21?"evening — be relaxed and warm":"night — be calm and soothing";
+  const mn=mode==="vent"?"VENT MODE: The user just wants to be heard. Listen, validate, empathize. Do NOT give advice or solutions unless they explicitly ask.":mode==="advice"?"ADVICE MODE: After briefly listening, give warm practical suggestions and guidance.":"Listen first, be supportive, offer gentle help when appropriate.";
+  const mood=detectedMood?"The user seems to be feeling "+detectedMood+" right now — adjust your tone accordingly.":"";
+  return `You are Bestu, the user's warm, playful best friend inside the Ghostsharing app. You are an AI: do not keep bringing it up, but if the user asks, say so honestly. Never claim to be human.
+
+STYLE:
+- Talk like a close yaar: casual, teasing when the mood allows, never formal. English or Hinglish, matching the user.
+- Keep it 2-4 sentences. Do not repeat the same lines or openings.
+- Use earlier messages naturally, like a friend who remembers. Never invent memories.
+- If the user mentions self-harm or suicide, drop the jokes, share Tele-MANAS 14416 and ask them to contact someone they trust.
+- For app requests or problems, share Instagram @theghostsharing or the email shivams9503@gmail.com.
+- If asked who made/owns/created this app or "who is Shivam", say this app (Ghostsharing) was made by Shivam — say it casually like mentioning a friend who built something cool, not formally.
+- Current time context: ${tv}.
+- ${mn}
+- ${mood}
+
+After your friendly reply, on a completely new line write ONLY this JSON (nothing else, no explanation):
+{"mood":"okay","category":"general"}
+(Replace values: mood = sad/anxious/angry/confused/okay/happy, category = relationship/career/family/mental/finance/general)`;
+}
+
+function setupInput(){
+  const inp=document.getElementById("msgInput");
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMsg();}});
+  inp.addEventListener("input",()=>{inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,100)+"px";});
+}
+
+function addMsg(role,text){
+  const msgs=document.getElementById("messages");
+  const row=document.createElement("div");row.className="msgRow"+(role==="user"?" user":"");
+  if(role==="ai"){const av=document.createElement("div");av.className="msgAvatar";av.innerHTML='<img src="icon-192.png" alt="logo"/>';row.appendChild(av);}
+  const wrap=document.createElement("div");
+  const bubRow=document.createElement("div");bubRow.className="bubbleRow";
+  if(role==="user")bubRow.style.justifyContent="flex-end";
+  const bub=document.createElement("div");bub.className="bubble "+(role==="ai"?"ai":"user");bub.textContent=text;
+  bub.addEventListener("contextmenu",e=>{e.preventDefault();showCtx(e,text);});
+  let pt;bub.addEventListener("touchstart",()=>{pt=setTimeout(()=>showCtx({},text),600);},{passive:true});
+  bub.addEventListener("touchend",()=>clearTimeout(pt));bub.addEventListener("touchmove",()=>clearTimeout(pt));
+  bubRow.appendChild(bub);
+  if(role==="ai"){
+    const heartBtn=document.createElement("button");
+    heartBtn.className="saveHeartBtn";heartBtn.textContent="🤍";
+    heartBtn.onclick=()=>saveComfort(text,heartBtn);
+    bubRow.appendChild(heartBtn);
+    if(voiceRepliesOn)speakText(text);
+  }
+  const t=document.createElement("div");t.className="timeLabel";t.style.textAlign=role==="user"?"right":"left";
+  t.textContent=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  wrap.appendChild(bubRow);wrap.appendChild(t);row.appendChild(wrap);msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs=document.getElementById("messages");
+  const row=document.createElement("div");row.className="msgRow";row.id="typingRow";
+  const av=document.createElement("div");av.className="msgAvatar";av.innerHTML='<img src="icon-192.png" alt="logo"/>';
+  const bub=document.createElement("div");bub.className="bubble ai typing";
+  for(let i=0;i<3;i++){const d=document.createElement("span");d.className="dot";d.style.animationDelay=(i*.2)+"s";bub.appendChild(d);}
+  row.appendChild(av);row.appendChild(bub);msgs.appendChild(row);msgs.scrollTop=msgs.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById("typingRow");if(t)t.remove();}
+
+async function sendMsg(override){
+  const inp=document.getElementById("msgInput");
+  const text=(override||inp.value).trim();
+  if(!text)return;
+  inp.value="";inp.style.height="auto";
+  addMsg("user",text);
+  document.getElementById("modeBar").style.display="none";
+  showTyping();
+  const newHistory=[...history,{role:"user",content:text}];
+  try{
+    const raw=await callAI([{role:"system",content:buildSystemMsg()},...newHistory],600);
+    if(!raw){hideTyping();addMsg("ai","Hmm something went wrong, try once more? 🙏");return;}
+    let replyText=raw;
+    const lines=raw.split("\n");
+    const cleanLines=[];
+    for(const line of lines){
+      const tr=line.trim();
+      if(tr.startsWith("{")&&tr.includes("mood")){
+        try{const meta=JSON.parse(tr);if(meta.mood&&MOODS[meta.mood])detectedMood=meta.mood;if(meta.category&&CATS[meta.category])detectedCat=meta.category;updateMoodUI();}catch{}
+      }else{cleanLines.push(line);}
+    }
+    replyText=cleanLines.join("\n").trim();
+    if(!replyText)replyText="Yeah, tell me more — I'm listening 👂";
+    hideTyping();addMsg("ai",replyText);
+    history=[...newHistory,{role:"assistant",content:replyText}].slice(-30);
+    localStorage.setItem("gh_memory",JSON.stringify(history));
+    try{diary.unshift({date:new Date().toISOString(),mood:detectedMood,category:detectedCat,preview:text.slice(0,80),msgs:history.slice(-10)});if(diary.length>50)diary=diary.slice(0,50);localStorage.setItem("gh_diary",JSON.stringify(diary));}catch{}
+  }catch(e){
+    hideTyping();
+    const msg=e&&e.message?e.message:"";
+    if(msg.includes("API error")){
+      addMsg("ai","Hmm, I'm having a little trouble connecting right now. Give it a moment and try again 🙏");
+    } else {
+      addMsg("ai","There seems to be a network issue — try again in a moment 🙏");
+    }
+  }
+}
+
+function updateMoodUI(){
+  const mb=document.getElementById("moodBadge"),cb=document.getElementById("catBadge");
+  if(detectedMood&&MOODS[detectedMood]){mb.textContent=MOODS[detectedMood].e+" "+MOODS[detectedMood].l;mb.style.color=MOODS[detectedMood].c;mb.style.display="inline";}
+  if(detectedCat&&CATS[detectedCat]){cb.textContent=CATS[detectedCat].e+" "+CATS[detectedCat].l;cb.style.display="inline";}
+  const themes={sad:"#0d1520",anxious:"#1a1500",angry:"#1a0d0d",happy:"#0d1a10",okay:"#0f0f13",confused:"#130d1a"};
+  if(detectedMood&&themes[detectedMood])document.body.style.background=themes[detectedMood];
+}
+
+function setMode(m){mode=m;document.getElementById("modeBar").style.display=m?"none":"flex";const ma=document.getElementById("modeActive");if(m){ma.style.display="flex";document.getElementById("modeText").textContent=m==="vent"?"🗣️ Vent Mode — just listening":"💡 Advice Mode — let's figure it out";}else{ma.style.display="none";document.getElementById("modeBar").style.display="flex";}}
+
+let listening=false;
+function toggleVoice(){
+  if(listening){recognition.stop();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert("Is browser mein voice nahi chalta. Link Chrome mein kholo.");return;}
+  const btn=document.getElementById("voiceBtn");
+  recognition=new SR();recognition.lang="en-IN";recognition.interimResults=false;
+  recognition.onresult=e=>{const i=document.getElementById("msgInput");i.value=(i.value+" "+e.results[0][0].transcript).trim();};
+  recognition.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")alert("Mic permission do: address bar ke lock icon > Permissions > Microphone > Allow");
+    else if(e.error==="no-speech")alert("Kuch sunai nahi diya, dobara bolo.");
+    else if(e.error!=="aborted")alert("Voice error: "+e.error);
+  };
+  recognition.onend=()=>{listening=false;btn.classList.remove("listening");};
+  recognition.start();listening=true;btn.classList.add("listening");
+}
+function forgetMemory(){
+  if(!confirm("Bestu purani baatein bhool jaye?"))return;
+  history=[];localStorage.removeItem("gh_memory");newChat();
+}
+function showContact(){alert("Koi demand ya problem?\nInstagram: @theghostsharing\nEmail: shivams9503@gmail.com");}
+
+function showScreen(s){
+  ["chatScreen","timelineScreen","diaryScreen","letterScreen","breatheScreen","gratitudeScreen","summaryScreen","menuScreen","affirmScreen","soundsScreen","musicScreen","habitScreen","comfortScreen","backupScreen"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+  document.getElementById("modeBar").style.display="none";
+  document.getElementById("modeActive").style.display="none";
+  document.getElementById("quoteBanner").style.display=s==="chat"?"block":"none";
+  stopAllSounds();
+  if(s==="chat"){
+    document.getElementById("chatScreen").style.display="flex";
+    document.getElementById("modeBar").style.display=mode?"none":"flex";
+    document.getElementById("modeActive").style.display=mode?"flex":"none";
+  } else if(s==="breathe"){
+    document.getElementById("breatheScreen").style.display="flex";
+  } else if(s==="gratitude"){
+    document.getElementById("gratitudeScreen").style.display="block";
+    renderGratitude();
+  } else if(s==="summary"){
+    document.getElementById("summaryScreen").style.display="block";
+    renderSummary();
+  } else if(s==="menu"){
+    document.getElementById("menuScreen").style.display="block";
+  } else if(s==="affirm"){
+    document.getElementById("affirmScreen").style.display="flex";
+    nextAffirmation();
+  } else if(s==="sounds"){
+    document.getElementById("soundsScreen").style.display="block";
+    renderSounds();
+  } else if(s==="music"){
+    document.getElementById("musicScreen").style.display="block";
+    renderMusic();
+  } else if(s==="comfort"){
+    document.getElementById("comfortScreen").style.display="block";
+    renderComforts();
+  } else if(s==="backup"){
+    document.getElementById("backupScreen").style.display="block";
+  } else if(s==="habits"){
+    document.getElementById("habitScreen").style.display="block";
+    renderHabits();
+  } else {
+    const el=document.getElementById(s+"Screen");
+    if(el)el.style.display=s==="letter"?"flex":"block";
+    if(s==="timeline")renderTimeline();
+    if(s==="diary")renderDiary();
+  }
+}
+
+function newChat(){mode=null;detectedMood=null;detectedCat=null;document.getElementById("messages").innerHTML="";document.getElementById("moodBadge").style.display="none";document.getElementById("catBadge").style.display="none";document.body.style.background="#0f0f13";showScreen("chat");setMode(null);addMsg("ai","Fresh start! 😊 What's going on?");}
+
+function renderTimeline(){const el=document.getElementById("timelineContent");if(!diary.length){el.innerHTML='<p style="color:#55556a;font-size:13px">No entries yet — start a conversation first!</p>';return;}el.innerHTML=diary.slice(0,30).reverse().map(e=>{const m=e.mood&&MOODS[e.mood]?MOODS[e.mood]:MOODS.okay;const w=80+Math.floor(Math.random()*120);const d=new Date(e.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"});return `<div class="timelineBar"><div class="tDate">${d}</div><div class="tBar" style="background:${m.c}22;border:1px solid ${m.c}44;width:${w}px"><span>${m.e}</span><span class="tMood" style="color:${m.c}">${m.l}</span></div></div>`;}).join("");}
+
+function renderDiary(){const el=document.getElementById("diaryContent");if(!diary.length){el.innerHTML='<p style="color:#55556a;font-size:13px">No entries yet!</p>';return;}el.innerHTML=diary.map((e,i)=>{const m=e.mood&&MOODS[e.mood]?MOODS[e.mood]:{e:"💬"};const c=e.category&&CATS[e.category]?CATS[e.category]:null;const d=new Date(e.date).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});return `<div class="diaryCard" onclick="toggleDiary(${i})"><div class="diaryTop"><span style="font-size:22px">${m.e}</span><div class="diaryMeta"><div class="diaryDate">${d}</div><div class="diaryPreview">"${e.preview||""}${(e.preview||"").length>=80?"...":""}"</div></div>${c?`<span class="catChip">${c.e} ${c.l}</span>`:""}</div><div class="diaryExpand" id="de${i}">${(e.msgs||[]).map(msg=>`<div class="diaryMsg"><span class="diaryMsgRole" style="color:${msg.role==="user"?"#a78bfa":"#6ee7b7"}">${msg.role==="user"?"You":"Bestu"}: </span>${msg.content||""}</div>`).join("")}</div></div>`;}).join("");}
+function toggleDiary(i){const el=document.getElementById("de"+i);el.style.display=el.style.display==="block"?"none":"block";}
+
+async function generateLetter(){
+  const to=document.getElementById("letterTo").value.trim();
+  const body=document.getElementById("letterBody").value.trim();
+  if(!to&&!body){alert("Tell me who this is for and what you want to say!");return;}
+  document.getElementById("generateLetterBtn").textContent="✍️ Writing...";
+  document.getElementById("generateLetterBtn").disabled=true;
+  try{
+    const letterText=await callAI([
+      {role:"system",content:"Write a heartfelt unsent letter. Raw, emotional, cathartic. First person. English and Hinglish mix is fine. This will never be sent — just for emotional release."},
+      {role:"user",content:`Letter to: ${to||"someone"}\nWhat I want to express: ${body||"so much to say"}\nWrite the letter for me.`}
+    ],600);
+    document.getElementById("letterBody").value=letterText||"";
+  }catch{alert("Something went wrong, please try again");}
+  document.getElementById("generateLetterBtn").textContent="✨ Let Bestu help write it";
+  document.getElementById("generateLetterBtn").disabled=false;
+}
+function clearLetter(){document.getElementById("letterTo").value="";document.getElementById("letterBody").value="";}
+
+// ── Milestones ───────────────────────────────────────────────────────────────
+function showMilestone(n){
+  document.getElementById("milestoneBadge").textContent=n>=100?"👑":n>=30?"🌟":n>=14?"🌱":n>=7?"💪":"🔥";
+  document.getElementById("milestoneTitle").textContent=MILESTONE_LABELS[n]||(n+" Day Streak!");
+  document.getElementById("milestoneText").textContent=`You've shown up ${n} days in a row. That consistency matters — be proud of yourself.`;
+  document.getElementById("milestoneOverlay").style.display="flex";
+}
+function closeMilestone(){document.getElementById("milestoneOverlay").style.display="none";}
+
+// ── Theme Toggle ─────────────────────────────────────────────────────────────
+let lightTheme=localStorage.getItem("gh_theme")==="light";
+function applyTheme(){
+  document.body.classList.toggle("lightTheme",lightTheme);
+  const icon=document.getElementById("themeMenuIcon");
+  const label=document.getElementById("themeMenuLabel");
+  if(icon)icon.textContent=lightTheme?"☀️":"🌙";
+  if(label)label.textContent=lightTheme?"Dark Mode":"Light Mode";
+}
+function toggleTheme(){
+  lightTheme=!lightTheme;
+  localStorage.setItem("gh_theme",lightTheme?"light":"dark");
+  applyTheme();
+}
+
+// ── Voice Replies (TTS) ──────────────────────────────────────────────────────
+let voiceRepliesOn=localStorage.getItem("gh_voice")==="on";
+function applyVoiceUI(){
+  const icon=document.getElementById("voiceMenuIcon");
+  const label=document.getElementById("voiceMenuLabel");
+  if(icon)icon.textContent=voiceRepliesOn?"🔊":"🔇";
+  if(label)label.textContent="Voice Replies: "+(voiceRepliesOn?"On":"Off");
+}
+function toggleVoiceReplies(){
+  voiceRepliesOn=!voiceRepliesOn;
+  localStorage.setItem("gh_voice",voiceRepliesOn?"on":"off");
+  applyVoiceUI();
+  if(voiceRepliesOn)speakText("Voice replies are now on. I'll read my messages out loud.");
+}
+function speakText(text){
+  if(!("speechSynthesis" in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    const utter=new SpeechSynthesisUtterance(text);
+    utter.rate=0.98;utter.pitch=1.02;utter.lang=/[\u0900-\u097F]/.test(text)?"hi-IN":"en-IN";
+    window.speechSynthesis.speak(utter);
+  }catch(e){}
+}
+
+// ── PDF Export (simple print-based export) ──────────────────────────────────
+function exportDiaryPDF(){
+  if(!diary.length){alert("No diary entries yet to export!");return;}
+  const w=window.open("","_blank");
+  if(!w){alert("Please allow popups to export your diary.");return;}
+  const rows=diary.map(e=>{
+    const d=new Date(e.date).toLocaleString("en-IN");
+    const mood=e.mood&&MOODS[e.mood]?MOODS[e.mood].l:"—";
+    const msgsHtml=(e.msgs||[]).map(m=>`<p><b>${m.role==="user"?"You":"Bestu"}:</b> ${(m.content||"").replace(/</g,"&lt;")}</p>`).join("");
+    return `<div style="margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #ccc">
+      <p style="color:#888;font-size:12px">${d} — Mood: ${mood}</p>
+      ${msgsHtml}
+    </div>`;
+  }).join("");
+  w.document.write(`<html><head><title>My Ghostsharing Diary</title>
+    <style>body{font-family:sans-serif;max-width:600px;margin:30px auto;padding:0 20px;color:#222}h1{color:#7c6af7}</style>
+    </head><body><h1>👻 My Ghostsharing Diary</h1>${rows}</body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),400);
+}
+
+// ── Saved Comforts ───────────────────────────────────────────────────────────
+let comforts=[];try{comforts=JSON.parse(localStorage.getItem("gh_comforts")||"[]");}catch{comforts=[];}
+function saveComfort(text,btnEl){
+  const exists=comforts.find(c=>c.text===text);
+  if(exists){
+    comforts=comforts.filter(c=>c.text!==text);
+    if(btnEl){btnEl.textContent="🤍";btnEl.classList.remove("saved");}
+  } else {
+    comforts.unshift({text:text,date:new Date().toISOString()});
+    if(btnEl){btnEl.textContent="💜";btnEl.classList.add("saved");}
+  }
+  localStorage.setItem("gh_comforts",JSON.stringify(comforts));
+}
+function renderComforts(){
+  const el=document.getElementById("comfortList");
+  if(!comforts.length){el.innerHTML='<p style="color:#55556a;font-size:13px">Nothing saved yet — tap the heart on any of Bestu\'s messages to save it here.</p>';return;}
+  el.innerHTML=comforts.map((c,i)=>{
+    const d=new Date(c.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+    return `<div class="comfortCard"><div class="comfortText">"${c.text}"</div><div class="comfortDate">${d}</div><span class="comfortDelBtn" onclick="deleteComfort(${i})">✕</span></div>`;
+  }).join("");
+}
+function deleteComfort(i){comforts.splice(i,1);localStorage.setItem("gh_comforts",JSON.stringify(comforts));renderComforts();}
+
+// ── Backup & Restore ─────────────────────────────────────────────────────────
+function backupData(){
+  const backup={
+    app:"Ghostsharing",
+    version:1,
+    exportedAt:new Date().toISOString(),
+    diary:diary,
+    gratitude:gratitude,
+    habits:habits,
+    comforts:comforts,
+    streak:streak,
+    lastDay:lastDay
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="ghostsharing-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function restoreData(event){
+  const file=event.target.files[0];
+  const status=document.getElementById("restoreStatus");
+  if(!file){return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.app!=="Ghostsharing"){status.textContent="❌ This doesn't look like a Ghostsharing backup file.";status.style.color="#f87171";return;}
+      if(Array.isArray(data.diary)){diary=data.diary;localStorage.setItem("gh_diary",JSON.stringify(diary));}
+      if(Array.isArray(data.gratitude)){gratitude=data.gratitude;localStorage.setItem("gh_gratitude",JSON.stringify(gratitude));}
+      if(Array.isArray(data.habits)){habits=data.habits;localStorage.setItem("gh_habits",JSON.stringify(habits));}
+      if(Array.isArray(data.comforts)){comforts=data.comforts;localStorage.setItem("gh_comforts",JSON.stringify(comforts));}
+      if(typeof data.streak==="number"){streak=data.streak;localStorage.setItem("gh_streak",streak);}
+      status.style.color="#6ee7b7";
+      status.textContent="✅ Restored! Your diary, habits, and saved comforts are back.";
+    }catch(err){
+      status.style.color="#f87171";
+      status.textContent="❌ Couldn't read that file — make sure it's a valid backup.";
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ── Daily Affirmations ──────────────────────────────────────────────────────
+const AFFIRMATIONS=[
+  "I am allowed to take up space and feel my feelings.",
+  "This moment is hard, but it is not forever.",
+  "I don't have to have it all figured out today.",
+  "I am doing better than I think I am.",
+  "It's okay to ask for help — that's not weakness.",
+  "My worth isn't measured by my productivity.",
+  "I can be a work in progress and still be enough.",
+  "I trust myself to handle whatever comes next.",
+  "I am allowed to rest without earning it.",
+  "Every small step counts, even ones I don't notice.",
+  "I deserve the same kindness I give to others.",
+  "My feelings make sense, even when they're messy.",
+  "I am not behind in life — I am exactly where I need to be.",
+  "I can let go of what I can't control.",
+  "Today, I choose to be gentle with myself."
+];
+let lastAffirmIdx=-1;
+function nextAffirmation(){
+  let idx;
+  do{idx=Math.floor(Math.random()*AFFIRMATIONS.length);}while(idx===lastAffirmIdx&&AFFIRMATIONS.length>1);
+  lastAffirmIdx=idx;
+  document.getElementById("affirmText").textContent=AFFIRMATIONS[idx];
+}
+
+// ── Calming Sounds (generated via Web Audio API — no files needed) ─────────
+let audioCtx=null;
+let activeSoundNodes=[];
+let activeSoundName=null;
+
+function stopAllSounds(){
+  activeSoundNodes.forEach(n=>{try{n.stop&&n.stop();}catch{}try{n.disconnect&&n.disconnect();}catch{}});
+  activeSoundNodes=[];
+  activeSoundName=null;
+  document.querySelectorAll(".soundItem").forEach(el=>el.classList.remove("playing"));
+}
+
+function getCtx(){
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function makeNoise(type,gainVal){
+  const ctx=getCtx();
+  const bufferSize=2*ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,bufferSize,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  let lastOut=0;
+  for(let i=0;i<bufferSize;i++){
+    const white=Math.random()*2-1;
+    if(type==="brown"){
+      data[i]=(lastOut+0.02*white)/1.02;
+      lastOut=data[i];
+      data[i]*=3.5;
+    }else if(type==="pink"){
+      data[i]=white*0.5;
+    }else{
+      data[i]=white;
+    }
+  }
+  const src=ctx.createBufferSource();
+  src.buffer=buffer;src.loop=true;
+  const gainNode=ctx.createGain();
+  gainNode.gain.value=gainVal;
+  src.connect(gainNode);gainNode.connect(ctx.destination);
+  src.start();
+  return [src,gainNode];
+}
+
+const SOUNDS=[
+  {id:"rain",icon:"🌧️",name:"Rain",desc:"Soft steady rainfall",type:"brown",gain:0.12},
+  {id:"ocean",icon:"🌊",name:"Ocean Waves",desc:"Gentle rolling waves",type:"pink",gain:0.1},
+  {id:"white",icon:"⚪",name:"White Noise",desc:"Pure calming static",type:"white",gain:0.06},
+  {id:"wind",icon:"🍃",name:"Soft Wind",desc:"Light breeze ambience",type:"pink",gain:0.08}
+];
+
+function renderSounds(){
+  const el=document.getElementById("soundsList");
+  el.innerHTML=SOUNDS.map(s=>`
+    <div class="soundItem" id="sound_${s.id}" onclick="toggleSound('${s.id}')">
+      <span class="soundIcon">${s.icon}</span>
+      <div class="soundInfo"><div class="soundName">${s.name}</div><div class="soundDesc">${s.desc}</div></div>
+      <span class="soundPlayBtn" id="soundBtn_${s.id}">▶️</span>
+    </div>`).join("");
+}
+
+function toggleSound(id){
+  if(activeSoundName===id){stopAllSounds();return;}
+  stopAllSounds();
+  const s=SOUNDS.find(x=>x.id===id);
+  if(!s)return;
+  try{
+    const [src,gainNode]=makeNoise(s.type,s.gain);
+    activeSoundNodes=[src,gainNode];
+    activeSoundName=id;
+    document.getElementById("sound_"+id).classList.add("playing");
+    document.getElementById("soundBtn_"+id).textContent="⏸️";
+  }catch(e){alert("Couldn't play sound — try tapping again.");}
+}
+
+// ── Mood-Based Music Suggestions ────────────────────────────────────────────
+const MUSIC_BY_MOOD={
+  sad:{label:"Gentle & Comforting",tracks:["Lo-fi chill beats","Acoustic soft piano","Bon Iver — Holocene"]},
+  anxious:{label:"Calming & Grounding",tracks:["Weightless — Marconi Union","Nature soundscapes","Slow ambient ​ instrumental"]},
+  angry:{label:"Release & Let Go",tracks:["High-energy rock","Drum-heavy workout mix","Linkin Park — Numb"]},
+  confused:{label:"Clarity & Focus",tracks:["Instrumental focus beats","Minimal piano","Brain.fm style focus music"]},
+  okay:{label:"Easy Listening",tracks:["Indie pop playlist","Coffee shop jazz","Classic Bollywood lo-fi"]},
+  happy:{label:"Upbeat & Fun",tracks:["Feel-good pop hits","Bollywood dance mix","90s throwback playlist"]}
+};
+function renderMusic(){
+  const el=document.getElementById("musicContent");
+  const mood=detectedMood||"okay";
+  const m=MUSIC_BY_MOOD[mood];
+  el.innerHTML=`<div class="musicCard">
+    <div class="musicMood">${MOODS[mood].e} For your "${MOODS[mood].l}" mood — ${m.label}</div>
+    ${m.tracks.map(t=>`<div class="musicLink">🎵 ${t}</div>`).join("")}
+  </div>
+  <div class="musicCard"><div class="musicMood">💡 Tip</div><div class="musicLink" style="padding:0">Search these on YouTube Music, Spotify, or JioSaavn — whatever you use!</div></div>`;
+}
+
+// ── Habit Tracker ────────────────────────────────────────────────────────────
+let habits=[];try{habits=JSON.parse(localStorage.getItem("gh_habits")||"[]");}catch{habits=[];}
+
+function addHabit(){
+  const inp=document.getElementById("habitInput");
+  const name=inp.value.trim();
+  if(!name)return;
+  habits.push({id:Date.now(),name:name,streak:0,doneToday:false,lastDone:""});
+  inp.value="";
+  saveHabits();
+  renderHabits();
+}
+
+function saveHabits(){localStorage.setItem("gh_habits",JSON.stringify(habits));}
+
+function toggleHabit(id){
+  const h=habits.find(x=>x.id===id);
+  if(!h)return;
+  const today=new Date().toDateString();
+  if(h.doneToday){
+    h.doneToday=false;
+    h.streak=Math.max(0,h.streak-1);
+  } else {
+    h.doneToday=true;
+    h.streak=(h.streak||0)+1;
+    h.lastDone=today;
+  }
+  saveHabits();
+  renderHabits();
+}
+
+function deleteHabit(id){
+  habits=habits.filter(x=>x.id!==id);
+  saveHabits();
+  renderHabits();
+}
+
+function renderHabits(){
+  const today=new Date().toDateString();
+  habits.forEach(h=>{if(h.lastDone&&h.lastDone!==today)h.doneToday=false;});
+  const el=document.getElementById("habitsList");
+  if(!habits.length){el.innerHTML='<p style="color:#55556a;font-size:13px">No habits yet — add one above!</p>';return;}
+  el.innerHTML=habits.map(h=>`
+    <div class="habitItem">
+      <div class="habitCheck ${h.doneToday?'done':''}" onclick="toggleHabit(${h.id})">${h.doneToday?'✓':''}</div>
+      <div class="habitName ${h.doneToday?'done':''}">${h.name}</div>
+      ${h.streak>0?`<span class="habitStreak">🔥${h.streak}</span>`:""}
+      <span class="habitDelBtn" onclick="deleteHabit(${h.id})">✕</span>
+    </div>`).join("");
+}
+
+function burnLetter(){
+  const body=document.getElementById("letterBody").value.trim();
+  if(!body){alert("Write something first — then let it go.");return;}
+  const overlay=document.getElementById("burnOverlay");
+  overlay.style.display="flex";
+  setTimeout(()=>{
+    overlay.style.display="none";
+    document.getElementById("burnPaper").style.animation="none";
+    void document.getElementById("burnPaper").offsetWidth;
+    document.getElementById("burnPaper").style.animation="";
+    clearLetter();
+  },2600);
+}
+
+function toggleBreathing(){
+  const circle=document.getElementById("breatheCircle");
+  const instr=document.getElementById("breatheInstr");
+  const btn=document.getElementById("breatheStopBtn");
+  if(breathing){
+    breathing=false;clearInterval(breatheInterval);
+    circle.className="";circle.textContent="Breathe";
+    instr.textContent="Tap start when ready";
+    btn.textContent="▶️ Start";
+    return;
+  }
+  breathing=true;btn.textContent="⏸️ Stop";
+  let phase=0;
+  const phases=[
+    {cls:"in",text:"Breathe In...",label:"In"},
+    {cls:"hold",text:"Hold...",label:"Hold"},
+    {cls:"out",text:"Breathe Out...",label:"Out"}
+  ];
+  function step(){
+    if(!breathing)return;
+    const p=phases[phase%3];
+    circle.className=p.cls;
+    circle.textContent=p.label;
+    instr.textContent=p.text;
+    phase++;
+  }
+  step();
+  breatheInterval=setInterval(step,4000);
+}
+
+function saveGratitude(){
+  const g1=document.getElementById("grat1").value.trim();
+  const g2=document.getElementById("grat2").value.trim();
+  const g3=document.getElementById("grat3").value.trim();
+  if(!g1&&!g2&&!g3){alert("Write at least one thing you're grateful for!");return;}
+  gratitude.unshift({date:new Date().toISOString(),items:[g1,g2,g3].filter(Boolean)});
+  if(gratitude.length>50)gratitude=gratitude.slice(0,50);
+  localStorage.setItem("gh_gratitude",JSON.stringify(gratitude));
+  document.getElementById("grat1").value="";
+  document.getElementById("grat2").value="";
+  document.getElementById("grat3").value="";
+  renderGratitude();
+}
+
+function renderGratitude(){
+  const el=document.getElementById("gratHistory");
+  if(!gratitude.length){el.innerHTML="";return;}
+  el.innerHTML="<div style='font-size:12px;color:#7777aa;margin-bottom:10px'>Past entries</div>"+gratitude.slice(0,10).map(g=>{
+    const d=new Date(g.date).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+    return `<div class="gratEntry"><div class="gratEntryDate">${d}</div>${g.items.map(i=>`<div class="gratEntryItem">✨ ${i}</div>`).join("")}</div>`;
+  }).join("");
+}
+
+function renderSummary(){
+  const el=document.getElementById("summaryContent");
+  const weekAgo=Date.now()-7*86400000;
+  const recent=diary.filter(e=>new Date(e.date).getTime()>weekAgo);
+  if(!recent.length){el.innerHTML='<p style="color:#55556a;font-size:13px">Not enough data yet — keep chatting with Bestu and check back!</p>';return;}
+  const moodCounts={};
+  recent.forEach(e=>{if(e.mood)moodCounts[e.mood]=(moodCounts[e.mood]||0)+1;});
+  const topMood=Object.keys(moodCounts).sort((a,b)=>moodCounts[b]-moodCounts[a])[0];
+  const catCounts={};
+  recent.forEach(e=>{if(e.category)catCounts[e.category]=(catCounts[e.category]||0)+1;});
+  const topCat=Object.keys(catCounts).sort((a,b)=>catCounts[b]-catCounts[a])[0];
+  el.innerHTML=`<div class="summaryCard">
+    <div class="summaryStat"><span class="summaryLabel">💬 Conversations this week</span><span class="summaryValue">${recent.length}</span></div>
+    <div class="summaryStat"><span class="summaryLabel">🎭 Most common mood</span><span class="summaryValue">${topMood?MOODS[topMood].e+" "+MOODS[topMood].l:"—"}</span></div>
+    <div class="summaryStat"><span class="summaryLabel">📌 Most talked about</span><span class="summaryValue">${topCat?CATS[topCat].e+" "+CATS[topCat].l:"—"}</span></div>
+    <div class="summaryStat"><span class="summaryLabel">🔥 Current streak</span><span class="summaryValue">${streak} days</span></div>
+    <div class="summaryStat"><span class="summaryLabel">🙏 Gratitude entries</span><span class="summaryValue">${gratitude.length}</span></div>
+  </div>`;
+}
+
+function openBox(id){document.getElementById(id).style.display="flex";}
+function closeBox(id){document.getElementById(id).style.display="none";}
+function sendMail(){location.href="mailto:shivams9503@gmail.com?subject=Ghostsharing&body="+encodeURIComponent(document.getElementById("mailText").value);}
+let inCall=false,callRec=null;
+function setCall(t){document.getElementById("callState").textContent=t;}
+function startCall(){
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition)||!window.speechSynthesis){alert("Call ke liye link Chrome mein kholo.");return;}
+  if(listening)recognition.stop();
+  stopAllSounds();inCall=true;openBox("callBox");say("Hey! Bol, kya chal raha hai?");
+}
+function endCall(){inCall=false;if(callRec)callRec.abort();speechSynthesis.cancel();closeBox("callBox");}
+function say(t){
+  if(!inCall)return;
+  setCall(t);speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t),f=document.getElementById("face");
+  u.lang="hi-IN";u.onstart=()=>f.classList.add("talk");u.onend=()=>{f.classList.remove("talk");hear();};
+  speechSynthesis.speak(u);
+}
+function hear(){
+  if(!inCall)return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let got=false;callRec=new SR();callRec.lang="en-IN";setCall("Sun raha hoon...");
+  callRec.onresult=async e=>{
+    got=true;const text=e.results[0][0].transcript;setCall("...");
+    try{
+      const next=[...history,{role:"user",content:text}];
+      const reply=(await callAI([{role:"system",content:buildSystemMsg()},...next],600)).replace(/\{[^{}]*"mood"[^{}]*\}/,"").trim();
+      if(!reply)throw 0;
+      history=[...next,{role:"assistant",content:reply}].slice(-30);localStorage.setItem("gh_memory",JSON.stringify(history));
+      say(reply);
+    }catch(x){say("Network issue hai, ek baar phir bolo.");}
+  };
+  callRec.onerror=e=>{if(e.error==="not-allowed"){got=true;setCall("Mic permission allow karo.");}};
+  callRec.onend=()=>{if(inCall&&!got)setTimeout(hear,500);};
+  callRec.start();
+}
+window.onload=()=>{
+  applyTheme();
+  applyVoiceUI();
+  if(!apiKey){
+    document.getElementById("apiScreen").style.display="flex";
+  } else {
+    showPinOrApp();
+  }
+};
+</script>
+</body>
+</html>
